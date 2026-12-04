@@ -13,7 +13,7 @@ export async function onRequestGet(context) {
   if (!agentId) return json({ error: 'agent_id 쿼리 파라미터가 필요해' }, 400);
   if (!env.CARTESIA_API_KEY) return json({ error: 'CARTESIA_API_KEY 없음' }, 500);
 
-  const upstreamUrl = 'https://api.cartesia.ai/agents/calls?agent_id=' + encodeURIComponent(agentId) + '&limit=10';
+  const upstreamUrl = 'https://api.cartesia.ai/agents/calls?agent_id=' + encodeURIComponent(agentId) + '&limit=100';
 
   let res;
   try {
