@@ -57,7 +57,7 @@
 </style>
 </head>
 <body>
-  <div style="position:fixed;bottom:2px;right:4px;font-size:9px;color:#555;z-index:9999;pointer-events:none">build 2026-12-04-01</div>
+  <div style="position:fixed;bottom:2px;right:4px;font-size:9px;color:#555;z-index:9999;pointer-events:none">build 2026-12-04-02</div>
   <div id="lockScreen">
     <div style="font-size:40px">🌙</div>
     <div style="color:#d8b9d0">비밀번호를 입력해 줘</div>
@@ -918,8 +918,7 @@ function startCartesiaSession({ agentId, overrides, onModeChange, onMessage, onS
         try {
           ws.send(JSON.stringify({
             type: 'session_create',
-            audio: { input_format: 'pcm_16000', output_delivery: 'speaking_pace' },
-            continuous_input: true
+            audio: { input_format: 'pcm_16000', output_delivery: 'speaking_pace', continuous_input: true }
           }));
         } catch {}
       };
