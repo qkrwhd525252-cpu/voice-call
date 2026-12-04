@@ -24,10 +24,19 @@ export async function onRequestPost(context) {
   if (!agentId) return json({ error: 'agentId가 필요해' }, 400);
   if (!env.CARTESIA_API_KEY) return json({ error: '서버에 CARTESIA_API_KEY가 설정되어 있지 않아' }, 500);
 
+  // Cartesia는 language.primary를 "ko" 같은 2글자 코드가 아니라 "ko-KR" 같은
+  // BCP-47 로케일(언어-국가) 형식으로 요구해. 이 형식이 아니면 세션 생성 자체는
+  // 성공하지만 웹소켓 연결 시점에 "config_error / websocket session configuration
+  // was refused"로 거절당함.
+  const LOCALE_MAP = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP' };
+
   const configOverrides = {};
   if (overrides.instructions) configOverrides.instructions = overrides.instructions;
   if (overrides.initialMessage) configOverrides.initial_message = overrides.initialMessage;
-  if (overrides.language) configOverrides.language = { primary: overrides.language };
+  if (overrides.language) {
+    const locale = LOCALE_MAP[overrides.language] || overrides.language;
+    configOverrides.language = { primary: locale };
+  }
   if (overrides.voiceId || overrides.speed != null) {
     configOverrides.audio = { output: {} };
     if (overrides.voiceId) configOverrides.audio.output.voice_id = overrides.voiceId;
