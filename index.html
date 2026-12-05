@@ -108,10 +108,10 @@
       <label>목소리
         <select id="f_voice_select">
           <option value="XfOUWwmaVeeoarsTYigF">아진 — 여성, 밝고 달콤한</option>
-          <option value="3TIJuP53f43TXi08ZJE1">지애 — 여성, 차분하고 또렷한</option>
-          <option value="KskNcZKER6u1MvrjKobp">윤해 — 여성, 부드러운</option>
-          <option value="UK1eVlwc1cZYC3XJJa4H">혁 — 남성, 다정한 주인공 톤</option>
-          <option value="vqq17kpEFcYDwXcv66Ue">진형 — 남성, 차분한 내레이터</option>
+          <option value="EXAVITQu4vr4xnSDxMaL">지애 — 여성, 차분하고 또렷한</option>
+          <option value="21m00Tcm4TlvDq8ikWAM">윤해 — 여성, 부드러운</option>
+          <option value="FGY2WhTYpPnrIDTdsKH5">혜온 — 여성, 밝고 경쾌한</option>
+          <option value="XrExE9yKIg1WjnnlVkGX">소율 — 여성, 차분한 내레이터 톤</option>
           <option value="__custom">직접 입력…</option>
         </select>
       </label>
@@ -264,7 +264,7 @@ function openDialog(existing) {
   $('charDialog').showModal();
 }
 
-const KNOWN_VOICES = ['XfOUWwmaVeeoarsTYigF','3TIJuP53f43TXi08ZJE1','KskNcZKER6u1MvrjKobp','UK1eVlwc1cZYC3XJJa4H','vqq17kpEFcYDwXcv66Ue'];
+const KNOWN_VOICES = ['XfOUWwmaVeeoarsTYigF','EXAVITQu4vr4xnSDxMaL','21m00Tcm4TlvDq8ikWAM','FGY2WhTYpPnrIDTdsKH5','XrExE9yKIg1WjnnlVkGX'];
 function getProvider() { return $('f_provider_cartesia').checked ? 'cartesia' : 'elevenlabs'; }
 function syncVoiceCustomVisibility() {
   // Cartesia는 ElevenLabs 목소리 목록(KNOWN_VOICES)과 호환되지 않으니, Cartesia를 고르면
