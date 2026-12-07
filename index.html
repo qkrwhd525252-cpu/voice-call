@@ -82,6 +82,9 @@
     <label>Cartesia 에이전트 ID
       <input id="cartesiaAgentId" type="text" autocomplete="off" placeholder="agent_xxxxxxxxxxxx">
     </label>
+    <label>Typecast API 키 (이 브라우저에만 저장됨)
+      <input id="typecastKey" type="password" autocomplete="off" placeholder="API 키 입력">
+    </label>
     <p class="hint">
       1. <a href="https://elevenlabs.io/app/conversational-ai" target="_blank" rel="noopener">ElevenLabs → Conversational AI</a>에서 에이전트를 하나만 만드세요. 기본 성격과 목소리는 아무거나 둬도 돼요. 캐릭터마다 다시 덮어쓸 거예요.<br>
       2. <b>Security 탭</b>에서 First message, System prompt, Language, Voice ID, Stability, Speed, Similarity boost 토글을 모두 켜세요. 꺼져 있으면 캐릭터별 설정이 적용 안 되고 통화가 끊겨요.<br>
@@ -199,6 +202,7 @@ function load() {
     const savedC = localStorage.getItem('bt_cartesiaAgentId');
     $('cartesiaAgentId').value = (savedC && savedC.trim()) ? savedC : DEFAULT_CARTESIA_AGENT_ID;
   } catch {}
+  try { $('typecastKey').value = localStorage.getItem('bt_typecastKey') || ''; } catch {}
   try { selectedId = localStorage.getItem('bt_selected') || null; } catch {}
   if (!chars.find(c => c.id === selectedId)) selectedId = chars[0]?.id || null;
 }
@@ -206,6 +210,21 @@ function saveChars() { try { localStorage.setItem('bt_chars', JSON.stringify(cha
 function saveSelected() { try { localStorage.setItem('bt_selected', selectedId || ''); } catch {} }
 $('agentId').addEventListener('change', () => { try { localStorage.setItem('bt_agentId', $('agentId').value.trim()); } catch {} renderStage(); });
 $('cartesiaAgentId').addEventListener('change', () => { try { localStorage.setItem('bt_cartesiaAgentId', $('cartesiaAgentId').value.trim()); } catch {} renderStage(); });
+$('typecastKey').addEventListener('change', () => { try { localStorage.setItem('bt_typecastKey', $('typecastKey').value.trim()); } catch {} });
+// Typecast 음성 요청 (서버 함수 /api/typecast-tts 호출, 키는 요청 본문으로 전달)
+async function typecastSpeak(text, voiceId, language) {
+  const apiKey = ($('typecastKey').value || '').trim();
+  const res = await fetch('/api/typecast-tts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, voiceId, language: language || 'kor', apiKey })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || ('Typecast 요청 실패 (' + res.status + ')'));
+  }
+  return await res.blob();
+}
 
 function renderList() {
   const list = $('charList');
