@@ -57,7 +57,7 @@
 </style>
 </head>
 <body>
-  <div style="position:fixed;bottom:2px;right:4px;font-size:9px;color:#555;z-index:9999;pointer-events:none">build 2026-12-10-01</div>
+  <div style="position:fixed;bottom:2px;right:4px;font-size:9px;color:#555;z-index:9999;pointer-events:none">build 2026-12-11-01</div>
   <div id="lockScreen">
     <div style="font-size:40px">🌙</div>
     <div style="color:#d8b9d0">비밀번호를 입력해 줘</div>
@@ -1212,6 +1212,15 @@ function startGeminiSession({ model, overrides, onModeChange, onMessage, onStatu
         if (msg.setupComplete) {
           if (!resolved) {
             resolved = true;
+            // Gemini Live는 시스템 프롬프트에 "먼저 말을 걸어줘"라고만 적어두는 걸로는
+            // 반응하지 않아 — 사용자가 먼저 말하길 계속 기다리기만 해서 통화가
+            // "연결하는 중…"에서 멈춰버림. 연결 직후 이렇게 빈 턴을 한 번 보내줘야
+            // 모델이 실제로 응답(첫 인사)을 시작해.
+            try {
+              ws.send(JSON.stringify({
+                clientContent: { turns: [{ role: 'user', parts: [{ text: '(통화가 연결됐어)' }] }], turnComplete: true }
+              }));
+            } catch {}
             startMicCapture();
             resolve({ endSession });
           }
