@@ -57,7 +57,7 @@
 </style>
 </head>
 <body>
-  <div style="position:fixed;bottom:2px;right:4px;font-size:9px;color:#555;z-index:9999;pointer-events:none">build 2026-12-12-02</div>
+  <div style="position:fixed;bottom:2px;right:4px;font-size:9px;color:#555;z-index:9999;pointer-events:none">build 2026-12-12-03</div>
   <div id="lockScreen">
     <div style="font-size:40px">🌙</div>
     <div style="color:#d8b9d0">비밀번호를 입력해 줘</div>
@@ -289,20 +289,37 @@ function openDialog(existing) {
     if (existing.provider === 'cartesia') { $('f_provider_cartesia').checked = true; $('f_provider_el').checked = false; }
     if (existing.provider === 'gemini') { $('f_provider_gemini').checked = true; $('f_provider_el').checked = false; }
     if (existing.provider === 'grok') { $('f_provider_grok').checked = true; $('f_provider_el').checked = false; }
-    if (existing.voiceId && KNOWN_VOICES.includes(existing.voiceId)) {
-      $('f_voice_select').value = existing.voiceId;
-    } else if (existing.voiceId) {
-      $('f_voice_select').value = '__custom';
-      $('f_voice').value = existing.voiceId;
-    }
     $('f_safe').checked = existing.safe !== false;
   }
+  // syncVoiceCustomVisibility()가 provider에 맞는 드롭다운 목록(ElevenLabs/Gemini)으로
+  // 먼저 바꿔치기한 다음에, 그 목록 기준으로 기존 목소리 값을 선택해야 정확히 맞춰 골라져.
   syncVoiceCustomVisibility();
+  if (existing) {
+    const knownList = existing.provider === 'gemini' ? GEMINI_VOICES : (existing.provider === 'elevenlabs' || !existing.provider) ? KNOWN_VOICES : null;
+    if (existing.voiceId && knownList && knownList.includes(existing.voiceId)) {
+      $('f_voice_select').value = existing.voiceId;
+    } else if (existing.voiceId) {
+      if (knownList) $('f_voice_select').value = '__custom';
+      $('f_voice').value = existing.voiceId;
+    }
+    syncVoiceCustomVisibility();
+  }
   $('charDialog')._editingId = existing ? existing.id : null;
   $('charDialog').showModal();
 }
 
 const KNOWN_VOICES = ['XfOUWwmaVeeoarsTYigF','EXAVITQu4vr4xnSDxMaL','21m00Tcm4TlvDq8ikWAM','FGY2WhTYpPnrIDTdsKH5','XrExE9yKIg1WjnnlVkGX'];
+// Gemini는 ElevenLabs처럼 정해진 목소리 이름 목록이 있어서, 직접 타이핑하지 않고도
+// 드롭다운에서 바로 캐릭터 목소리를 고를 수 있게 해줘.
+const GEMINI_VOICES = ['Kore','Leda','Laomedeia','Pulcherrima','Gacrux'];
+const GEMINI_VOICE_OPTIONS_HTML = [
+  ['Kore', 'Kore — 또렷함'],
+  ['Leda', 'Leda — 젊고 발랄함'],
+  ['Laomedeia', 'Laomedeia — 경쾌함'],
+  ['Pulcherrima', 'Pulcherrima — 적극적'],
+  ['Gacrux', 'Gacrux — 성숙함']
+].map(([v, label]) => `<option value="${v}">${label}</option>`).join('') + '<option value="__custom">직접 입력…</option>';
+const ELEVEN_VOICE_SELECT_HTML = $('f_voice_select').innerHTML;
 function getProvider() {
   if ($('f_provider_cartesia').checked) return 'cartesia';
   if ($('f_provider_gemini').checked) return 'gemini';
@@ -310,18 +327,28 @@ function getProvider() {
   return 'elevenlabs';
 }
 function syncVoiceCustomVisibility() {
-  // Cartesia/Gemini/Grok은 ElevenLabs 목소리 목록(KNOWN_VOICES)과 호환되지 않으니, 셋 중 하나를
-  // 고르면 항상 직접 입력(voice_id / 목소리 이름) 칸을 보여줘.
+  // Cartesia/Grok은 정해진 목소리 이름 목록이 없어서 항상 직접 입력 칸을 보여주고,
+  // Gemini는 고정된 목소리 이름 목록이 있어서 드롭다운 자체를 그 목록으로 바꿔치기해.
   const provider = getProvider();
   const isCartesia = provider === 'cartesia';
   const isGemini = provider === 'gemini';
   const isGrok = provider === 'grok';
-  const isCustom = isCartesia || isGemini || isGrok || $('f_voice_select').value === '__custom';
+  const select = $('f_voice_select');
+  if (isGemini && select.dataset.mode !== 'gemini') {
+    select.innerHTML = GEMINI_VOICE_OPTIONS_HTML;
+    select.dataset.mode = 'gemini';
+    select.value = 'Kore';
+  } else if (!isGemini && select.dataset.mode === 'gemini') {
+    select.innerHTML = ELEVEN_VOICE_SELECT_HTML;
+    select.dataset.mode = 'elevenlabs';
+    select.value = 'XfOUWwmaVeeoarsTYigF';
+  }
+  const isCustom = isCartesia || isGrok || select.value === '__custom';
   $('f_voice_custom_wrap').style.display = isCustom ? '' : 'none';
-  $('f_voice_gemini_hint').style.display = isGemini ? '' : 'none';
+  $('f_voice_gemini_hint').style.display = 'none';
   $('f_voice_grok_hint').style.display = isGrok ? '' : 'none';
   const label = $('f_voice_custom_wrap').firstChild;
-  if (label) label.textContent = isCartesia ? 'Cartesia 목소리 ID (voice_id)' : (isGemini ? 'Gemini 목소리 이름 (voiceName)' : (isGrok ? 'Grok 목소리 이름 (voice)' : '직접 입력한 목소리 ID'));
+  if (label) label.textContent = isCartesia ? 'Cartesia 목소리 ID (voice_id)' : (isGrok ? 'Grok 목소리 이름 (voice)' : '직접 입력한 목소리 ID');
 }
 $('f_voice_select').addEventListener('change', syncVoiceCustomVisibility);
 $('f_provider_el').addEventListener('change', syncVoiceCustomVisibility);
@@ -335,7 +362,7 @@ $('saveCharBtn').addEventListener('click', () => {
   const editingId = $('charDialog')._editingId;
   const provider = getProvider();
   const voiceSel = $('f_voice_select').value;
-  const voiceId = (provider === 'cartesia' || provider === 'gemini' || provider === 'grok' || voiceSel === '__custom') ? $('f_voice').value.trim() : voiceSel;
+  const voiceId = (provider === 'cartesia' || provider === 'grok' || voiceSel === '__custom') ? $('f_voice').value.trim() : voiceSel;
   const data = {
     id: editingId || ('c' + Date.now()),
     name: $('f_name').value.trim(), emoji: $('f_emoji').value.trim(),
