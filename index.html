@@ -57,7 +57,7 @@
 </style>
 </head>
 <body>
-  <div style="position:fixed;bottom:2px;right:4px;font-size:9px;color:#555;z-index:9999;pointer-events:none">build 2026-12-11-01</div>
+  <div style="position:fixed;bottom:2px;right:4px;font-size:9px;color:#555;z-index:9999;pointer-events:none">build 2026-12-11-02</div>
   <div id="lockScreen">
     <div style="font-size:40px">🌙</div>
     <div style="color:#d8b9d0">비밀번호를 입력해 줘</div>
@@ -91,7 +91,8 @@
       3. 같은 Security 탭에서 Authentication(인증)은 꺼서 공개 에이전트로 두세요.<br>
       4. 에이전트 ID를 복사해 위 칸에 붙여넣으세요.<br>
       5. Cartesia를 쓰려면 <a href="https://play.cartesia.ai/agents" target="_blank" rel="noopener">Cartesia → 에이전트</a>에서도 하나 만들고 그 에이전트 ID를 Cartesia 칸에 넣으세요 (캐릭터별 목소리/성격은 통화 시작할 때 자동으로 덮어써요).<br>
-      6. Gemini Live를 쓰려면 Cloudflare Pages 프로젝트에 <code>GEMINI_API_KEY</code> 시크릿을 등록하고(<code>wrangler pages secret put GEMINI_API_KEY</code>), 위 칸에 쓸 모델명을 넣으세요. 모델명은 <a href="https://ai.google.dev/gemini-api/docs/models" target="_blank" rel="noopener">Gemini 모델 목록</a>에서 "Live" 지원 모델 중 하나를 골라 그대로 복사해 넣으세요 (자주 바뀌니 수시로 확인).
+      6. Gemini Live를 쓰려면 Cloudflare Pages 프로젝트에 <code>GEMINI_API_KEY</code> 시크릿을 등록하고(<code>wrangler pages secret put GEMINI_API_KEY</code>), 위 칸에 쓸 모델명을 넣으세요. 모델명은 <a href="https://ai.google.dev/gemini-api/docs/models" target="_blank" rel="noopener">Gemini 모델 목록</a>에서 "Live" 지원 모델 중 하나를 골라 그대로 복사해 넣으세요 (자주 바뀌니 수시로 확인).<br>
+      7. xAI의 Grok(그록) Voice를 쓰려면 Cloudflare Pages 프로젝트에 <code>GROK_API_KEY</code> 시크릿을 등록하세요(<code>wrangler pages secret put GROK_API_KEY</code>). 키는 <a href="https://console.x.ai/team/default/api-keys" target="_blank" rel="noopener">console.x.ai</a>에서 발급받으세요 (Groq라는 다른 회사 키랑 헷갈리지 마세요 — Grok은 xAI, Groq는 별개 회사예요).
     </p>
   </details>
 
@@ -110,6 +111,10 @@
       <label style="display:flex;align-items:center;gap:6px;width:auto">
         <input type="radio" name="f_provider" id="f_provider_gemini" value="gemini" style="width:auto;margin:0">
         <span>Gemini</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:6px;width:auto">
+        <input type="radio" name="f_provider" id="f_provider_grok" value="grok" style="width:auto;margin:0">
+        <span>Grok</span>
       </label>
     </div>
     <div class="row">
@@ -135,6 +140,7 @@
       <input id="f_voice" type="text" placeholder="voice_id">
     </label>
     <p class="hint" id="f_voice_gemini_hint" style="display:none">Gemini 여성 목소리 추천: Kore(또렷함), Leda(젊고 발랄함), Laomedeia(경쾌함), Pulcherrima(적극적), Gacrux(성숙함) — 위 칸에 이름을 그대로 입력하세요.</p>
+    <p class="hint" id="f_voice_grok_hint" style="display:none">Grok 목소리 이름: eve, ara, rex, sal, leo 중 하나를 위 칸에 그대로 입력하세요 (전체 목록은 x.ai 문서 참고).</p>
     <label>성격·말투 (System prompt)
       <textarea id="f_prompt" placeholder="너는 OO라는 이름의 친구야. 반말로 다정하고 장난기 있게 대화해."></textarea>
     </label>
@@ -259,7 +265,7 @@ function openDialog(existing) {
   $('f_lang').value = 'ko'; $('f_speed').value = 0.95; $('f_stability').value = 0.5; $('f_sim').value = 0.8;
   $('f_voice_select').value = 'XfOUWwmaVeeoarsTYigF';
   $('f_safe').checked = true;
-  $('f_provider_el').checked = true; $('f_provider_cartesia').checked = false; $('f_provider_gemini').checked = false;
+  $('f_provider_el').checked = true; $('f_provider_cartesia').checked = false; $('f_provider_gemini').checked = false; $('f_provider_grok').checked = false;
   if (existing) {
     $('f_name').value = existing.name || ''; $('f_emoji').value = existing.emoji || '';
     $('f_lang').value = existing.language || 'ko';
@@ -267,6 +273,7 @@ function openDialog(existing) {
     $('f_speed').value = existing.speed ?? 0.95; $('f_stability').value = existing.stability ?? 0.5; $('f_sim').value = existing.sim ?? 0.8;
     if (existing.provider === 'cartesia') { $('f_provider_cartesia').checked = true; $('f_provider_el').checked = false; }
     if (existing.provider === 'gemini') { $('f_provider_gemini').checked = true; $('f_provider_el').checked = false; }
+    if (existing.provider === 'grok') { $('f_provider_grok').checked = true; $('f_provider_el').checked = false; }
     if (existing.voiceId && KNOWN_VOICES.includes(existing.voiceId)) {
       $('f_voice_select').value = existing.voiceId;
     } else if (existing.voiceId) {
@@ -284,24 +291,28 @@ const KNOWN_VOICES = ['XfOUWwmaVeeoarsTYigF','EXAVITQu4vr4xnSDxMaL','21m00Tcm4Tl
 function getProvider() {
   if ($('f_provider_cartesia').checked) return 'cartesia';
   if ($('f_provider_gemini').checked) return 'gemini';
+  if ($('f_provider_grok').checked) return 'grok';
   return 'elevenlabs';
 }
 function syncVoiceCustomVisibility() {
-  // Cartesia/Gemini는 ElevenLabs 목소리 목록(KNOWN_VOICES)과 호환되지 않으니, 둘 중 하나를
+  // Cartesia/Gemini/Grok은 ElevenLabs 목소리 목록(KNOWN_VOICES)과 호환되지 않으니, 셋 중 하나를
   // 고르면 항상 직접 입력(voice_id / 목소리 이름) 칸을 보여줘.
   const provider = getProvider();
   const isCartesia = provider === 'cartesia';
   const isGemini = provider === 'gemini';
-  const isCustom = isCartesia || isGemini || $('f_voice_select').value === '__custom';
+  const isGrok = provider === 'grok';
+  const isCustom = isCartesia || isGemini || isGrok || $('f_voice_select').value === '__custom';
   $('f_voice_custom_wrap').style.display = isCustom ? '' : 'none';
   $('f_voice_gemini_hint').style.display = isGemini ? '' : 'none';
+  $('f_voice_grok_hint').style.display = isGrok ? '' : 'none';
   const label = $('f_voice_custom_wrap').firstChild;
-  if (label) label.textContent = isCartesia ? 'Cartesia 목소리 ID (voice_id)' : (isGemini ? 'Gemini 목소리 이름 (voiceName)' : '직접 입력한 목소리 ID');
+  if (label) label.textContent = isCartesia ? 'Cartesia 목소리 ID (voice_id)' : (isGemini ? 'Gemini 목소리 이름 (voiceName)' : (isGrok ? 'Grok 목소리 이름 (voice)' : '직접 입력한 목소리 ID'));
 }
 $('f_voice_select').addEventListener('change', syncVoiceCustomVisibility);
 $('f_provider_el').addEventListener('change', syncVoiceCustomVisibility);
 $('f_provider_cartesia').addEventListener('change', syncVoiceCustomVisibility);
 $('f_provider_gemini').addEventListener('change', syncVoiceCustomVisibility);
+$('f_provider_grok').addEventListener('change', syncVoiceCustomVisibility);
 
 $('addCharBtn').addEventListener('click', () => openDialog(null));
 $('cancelCharBtn').addEventListener('click', () => $('charDialog').close());
@@ -309,7 +320,7 @@ $('saveCharBtn').addEventListener('click', () => {
   const editingId = $('charDialog')._editingId;
   const provider = getProvider();
   const voiceSel = $('f_voice_select').value;
-  const voiceId = (provider === 'cartesia' || provider === 'gemini' || voiceSel === '__custom') ? $('f_voice').value.trim() : voiceSel;
+  const voiceId = (provider === 'cartesia' || provider === 'gemini' || provider === 'grok' || voiceSel === '__custom') ? $('f_voice').value.trim() : voiceSel;
   const data = {
     id: editingId || ('c' + Date.now()),
     name: $('f_name').value.trim(), emoji: $('f_emoji').value.trim(),
@@ -425,7 +436,7 @@ function renderStage() {
           }
         },
         onError: (e) => {
-          lastCallError = describeConnError(e);
+          lastCallError = describeConnError(e, provider);
           console.error('[통화 오류 상세]', e);
           status.textContent = '오류: ' + lastCallError;
         }
@@ -452,6 +463,14 @@ function renderStage() {
           voiceName: character.voiceId || 'Kore'
         };
         conversation = await startGeminiSession({ model, overrides, ...sharedCallbacks });
+      } else if (provider === 'grok') {
+        const overrides = {
+          instructions: buildFinalPrompt() || undefined,
+          initialMessage: character.firstMessage || undefined,
+          language: character.language || 'ko',
+          voiceName: character.voiceId || 'eve'
+        };
+        conversation = await startGrokSession({ overrides, ...sharedCallbacks });
       } else {
         const overrides = {
           agent: { prompt: buildFinalPrompt() || undefined, firstMessage: character.firstMessage || undefined, language: character.language || 'ko' },
@@ -462,7 +481,7 @@ function renderStage() {
       btn.textContent = '통화 종료'; btn.style.background = '#dc2626';
     } catch (err) {
       console.error('[통화 연결 실패 상세]', err);
-      status.textContent = '연결 실패: ' + (err?.message?.includes('Permission') ? '마이크 권한을 허용해 줘' : describeConnError(err));
+      status.textContent = '연결 실패: ' + (err?.message?.includes('Permission') ? '마이크 권한을 허용해 줘' : describeConnError(err, character.provider || 'elevenlabs'));
     }
   };
 
@@ -541,11 +560,15 @@ function renderStage() {
   };
 }
 
-function describeConnError(e) {
+function describeConnError(e, provider) {
   const msg = (e && (e.reason || e.message)) || String(e || '');
-  if (/not available/i.test(msg) || (e && e.code === 3000)) return '지금 연결할 수 없어 (ElevenLabs 크레딧이 부족하거나 에이전트 설정 문제일 수 있어)';
+  const code = e && e.code;
+  const providerLabel = provider === 'cartesia' ? 'Cartesia' : provider === 'gemini' ? 'Gemini' : provider === 'grok' ? 'Grok' : 'ElevenLabs';
+  if (/not available/i.test(msg) || code === 3000) {
+    return '지금 연결할 수 없어 (' + providerLabel + ' 크레딧/설정 문제일 수 있어' + (code != null ? ', code ' + code : '') + (msg ? ': ' + msg : '') + ')';
+  }
   if (/device not found|NotFoundError|Permission denied|NotAllowedError/i.test(msg)) return '마이크 권한이 필요해 (채팅인데도 요구할 수 있어 — 브라우저/폰 설정에서 이 사이트 마이크 권한을 허용해 줘)';
-  return msg;
+  return msg + (code != null ? ' (code ' + code + ')' : '');
 }
 
 // ElevenLabs/Cartesia 둘 다 16kHz 16bit PCM 오디오를 주고받아서, 인코딩/디코딩 유틸을 공유해.
@@ -1249,6 +1272,238 @@ function startGeminiSession({ model, overrides, onModeChange, onMessage, onStatu
         }
         if (msg.error) {
           onError && onError(new Error(msg.error.message || 'Gemini 오류'));
+          return;
+        }
+      };
+
+      ws.onerror = (e) => {
+        if (!resolved) { resolved = true; cleanup(); reject(e); }
+        else { onError && onError(e); }
+      };
+      ws.onclose = (e) => {
+        if (!resolved) {
+          resolved = true;
+          cleanup();
+          reject({ message: '초기 연결 실패', reason: e.reason, code: e.code });
+        } else {
+          cleanup();
+          onStatusChange && onStatusChange({ status: 'disconnected', code: e.code, reason: e.reason });
+        }
+      };
+    })();
+  });
+}
+
+// xAI Grok Voice(실시간 음성 대화) API 연동. OpenAI Realtime API 프로토콜을 그대로 따라 하는
+// 구조라서 Gemini Live와 전체적인 뼈대는 비슷하지만 메시지 이름/형식이 달라.
+function startGrokSession({ overrides, onModeChange, onMessage, onStatusChange, onError }) {
+  return new Promise((resolve, reject) => {
+    (async () => {
+      let session;
+      try {
+        const res = await fetch('/api/grok-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ overrides })
+        });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          throw new Error('세션 생성 실패 (' + res.status + ') ' + errText.slice(0, 200));
+        }
+        session = await res.json();
+        if (!session?.token) throw new Error('세션 응답에 token이 없어');
+      } catch (err) {
+        reject(err);
+        return;
+      }
+
+      let resolved = false, closed = false;
+      let micStream, inputCtx, micSource, micProcessor, silentGain;
+      let playCtx = new AudioCtx();
+      try { playCtx.resume(); } catch {}
+      let playDest = playCtx.createMediaStreamDestination();
+      let playAudioEl = (typeof Audio !== 'undefined') ? new Audio() : null;
+      if (playAudioEl) {
+        playAudioEl.srcObject = playDest.stream;
+        playAudioEl.autoplay = true;
+        playAudioEl.playsInline = true;
+        playAudioEl.play().catch(() => {});
+      }
+      // 세션 설정에서 출력 오디오를 24kHz PCM으로 고정해서 요청하니까(아래 session.update 참고),
+      // Gemini처럼 메시지마다 mimeType에서 샘플레이트를 읽어올 필요는 없어.
+      const outputSampleRate = 24000;
+      let nextPlayTime = 0;
+      let speakingTimer = null;
+      let activeSources = [];
+
+      function stopAllActiveSources() {
+        activeSources.forEach((src) => { try { src.stop(); } catch {} });
+        activeSources = [];
+      }
+
+      const wsUrl = 'wss://api.x.ai/v1/realtime?model=' + encodeURIComponent(session.model || 'grok-voice-latest');
+      const ws = new WebSocket(wsUrl, ['xai-client-secret.' + session.token]);
+
+      function cleanup() {
+        closed = true;
+        try { clearTimeout(speakingTimer); } catch {}
+        try { clearTimeout(deviceChangeDebounce); } catch {}
+        try { micProcessor && micProcessor.disconnect(); } catch {}
+        try { micSource && micSource.disconnect(); } catch {}
+        try { silentGain && silentGain.disconnect(); } catch {}
+        try { micStream && micStream.getTracks().forEach(t => t.stop()); } catch {}
+        try { inputCtx && inputCtx.close(); } catch {}
+        try { playCtx && playCtx.close(); } catch {}
+        try { if (playAudioEl) { playAudioEl.pause(); playAudioEl.srcObject = null; } } catch {}
+        try { navigator.mediaDevices.removeEventListener('devicechange', onDeviceChange); } catch {}
+      }
+
+      let deviceChangeDebounce = null;
+      function onDeviceChange() {
+        if (closed) return;
+        clearTimeout(deviceChangeDebounce);
+        deviceChangeDebounce = setTimeout(() => {
+          if (closed) return;
+          try {
+            stopAllActiveSources();
+            const old = playCtx;
+            playCtx = new AudioCtx();
+            try { playCtx.resume(); } catch {}
+            playDest = playCtx.createMediaStreamDestination();
+            if (playAudioEl) { playAudioEl.srcObject = playDest.stream; playAudioEl.play().catch(() => {}); }
+            nextPlayTime = 0;
+            try { old.close(); } catch {}
+          } catch (e) { console.error('[출력 장치 전환 처리 실패]', e); }
+          try {
+            const oldProcessor = micProcessor, oldSource = micSource, oldGain = silentGain, oldStream = micStream, oldInputCtx = inputCtx;
+            micProcessor = null; micSource = null; silentGain = null;
+            startMicCapture().then(() => {
+              try { oldProcessor && oldProcessor.disconnect(); } catch {}
+              try { oldSource && oldSource.disconnect(); } catch {}
+              try { oldGain && oldGain.disconnect(); } catch {}
+              try { oldStream && oldStream.getTracks().forEach(t => t.stop()); } catch {}
+              try { oldInputCtx && oldInputCtx.close(); } catch {}
+            });
+          } catch (e) { console.error('[입력 장치 전환 처리 실패]', e); }
+        }, 400);
+      }
+      try { navigator.mediaDevices.addEventListener('devicechange', onDeviceChange); } catch {}
+
+      async function endSession() {
+        if (closed) return;
+        try { ws.close(1000); } catch {}
+        cleanup();
+      }
+
+      function playAudioChunk(b64) {
+        if (playCtx.state !== 'running') { try { playCtx.resume(); } catch {} }
+        const int16 = base64ToInt16(b64);
+        const float32 = new Float32Array(int16.length);
+        for (let i = 0; i < int16.length; i++) float32[i] = int16[i] / 32768;
+        const buffer = playCtx.createBuffer(1, float32.length, outputSampleRate);
+        buffer.copyToChannel(float32, 0);
+        const src = playCtx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(playDest);
+        const now = playCtx.currentTime;
+        if (nextPlayTime < now) nextPlayTime = now;
+        src.start(nextPlayTime);
+        nextPlayTime += buffer.duration;
+        activeSources.push(src);
+        src.onended = () => {
+          const idx = activeSources.indexOf(src);
+          if (idx !== -1) activeSources.splice(idx, 1);
+        };
+        onModeChange && onModeChange({ mode: 'speaking' });
+        clearTimeout(speakingTimer);
+        speakingTimer = setTimeout(() => { onModeChange && onModeChange({ mode: 'listening' }); }, Math.max(300, buffer.duration * 1000 + 200));
+      }
+      function clearPlayback() {
+        stopAllActiveSources();
+        nextPlayTime = playCtx.currentTime;
+      }
+
+      async function startMicCapture() {
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (err) {
+          onError && onError(err);
+          return;
+        }
+        if (closed) { micStream.getTracks().forEach(t => t.stop()); return; }
+        inputCtx = new AudioCtx();
+        micSource = inputCtx.createMediaStreamSource(micStream);
+        micProcessor = inputCtx.createScriptProcessor(4096, 1, 1);
+        silentGain = inputCtx.createGain();
+        silentGain.gain.value = 0;
+        micSource.connect(micProcessor);
+        micProcessor.connect(silentGain);
+        silentGain.connect(inputCtx.destination);
+        micProcessor.onaudioprocess = (e) => {
+          if (ws.readyState !== 1) return;
+          const input = e.inputBuffer.getChannelData(0);
+          const down = downsampleTo16k(input, inputCtx.sampleRate);
+          const b64 = bytesToBase64(floatTo16BitPCM(down));
+          try { ws.send(JSON.stringify({ type: 'input_audio_buffer.append', audio: b64 })); } catch {}
+        };
+      }
+
+      ws.onopen = () => {
+        try {
+          // Gemini 때와 똑같은 이유로(연결만으로는 모델이 먼저 말 안 걸어줌) session.update
+          // 보내자마자 response.create를 바로 보내서 첫 인사를 강제로 트리거해.
+          let instructions = (overrides && overrides.instructions) || '';
+          if (overrides && overrides.initialMessage) {
+            instructions = '통화가 연결되면 반드시 아래 문장으로 먼저 말을 걸어서 시작해: "' + overrides.initialMessage + '"\n\n' + instructions;
+          }
+          ws.send(JSON.stringify({
+            type: 'session.update',
+            session: {
+              voice: (overrides && overrides.voiceName) || 'eve',
+              instructions,
+              turn_detection: { type: 'server_vad' },
+              audio: {
+                input: { format: { type: 'audio/pcm', rate: 16000 } },
+                output: { format: { type: 'audio/pcm', rate: 24000 } }
+              }
+            }
+          }));
+          ws.send(JSON.stringify({ type: 'response.create' }));
+        } catch {}
+      };
+
+      ws.onmessage = async (e) => {
+        let raw = e.data;
+        if (raw instanceof Blob) raw = await raw.text();
+        let msg; try { msg = JSON.parse(raw); } catch { return; }
+
+        if (msg.type === 'session.updated') {
+          if (!resolved) {
+            resolved = true;
+            startMicCapture();
+            resolve({ endSession });
+          }
+          return;
+        }
+        if (msg.type === 'response.output_audio.delta' || msg.type === 'response.audio.delta') {
+          if (msg.delta) playAudioChunk(msg.delta);
+          return;
+        }
+        if (msg.type === 'input_audio_buffer.speech_started') {
+          clearPlayback();
+          onModeChange && onModeChange({ mode: 'listening' });
+          return;
+        }
+        if (msg.type === 'response.output_audio_transcript.delta' || msg.type === 'response.audio_transcript.delta') {
+          if (msg.delta) onMessage && onMessage({ type: 'agent_response', text: msg.delta });
+          return;
+        }
+        if (msg.type === 'conversation.item.input_audio_transcription.completed') {
+          if (msg.transcript) onMessage && onMessage({ type: 'user_transcript', user_transcript: msg.transcript });
+          return;
+        }
+        if (msg.type === 'error') {
+          onError && onError(new Error((msg.error && (msg.error.message || msg.error.code)) || 'Grok 오류'));
           return;
         }
       };
