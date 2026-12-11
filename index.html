@@ -57,7 +57,7 @@
 </style>
 </head>
 <body>
-  <div style="position:fixed;bottom:2px;right:4px;font-size:9px;color:#555;z-index:9999;pointer-events:none">build 2026-12-11-02</div>
+  <div style="position:fixed;bottom:2px;right:4px;font-size:9px;color:#555;z-index:9999;pointer-events:none">build 2026-12-12-01</div>
   <div id="lockScreen">
     <div style="font-size:40px">🌙</div>
     <div style="color:#d8b9d0">비밀번호를 입력해 줘</div>
@@ -83,7 +83,10 @@
       <input id="cartesiaAgentId" type="text" autocomplete="off" placeholder="agent_xxxxxxxxxxxx">
     </label>
     <label>Gemini 모델명
-      <input id="geminiModel" type="text" autocomplete="off" placeholder="gemini-2.5-flash-native-audio-preview-12-2025">
+      <input id="geminiModel" type="text" autocomplete="off" placeholder="gemini-4-live">
+    </label>
+    <label>Qwen 모델명
+      <input id="qwenModel" type="text" autocomplete="off" placeholder="qwen3.8-omni-flash-realtime">
     </label>
     <p class="hint">
       1. <a href="https://elevenlabs.io/app/conversational-ai" target="_blank" rel="noopener">ElevenLabs → Conversational AI</a>에서 에이전트를 하나만 만드세요. 기본 성격과 목소리는 아무거나 둬도 돼요. 캐릭터마다 다시 덮어쓸 거예요.<br>
@@ -92,7 +95,8 @@
       4. 에이전트 ID를 복사해 위 칸에 붙여넣으세요.<br>
       5. Cartesia를 쓰려면 <a href="https://play.cartesia.ai/agents" target="_blank" rel="noopener">Cartesia → 에이전트</a>에서도 하나 만들고 그 에이전트 ID를 Cartesia 칸에 넣으세요 (캐릭터별 목소리/성격은 통화 시작할 때 자동으로 덮어써요).<br>
       6. Gemini Live를 쓰려면 Cloudflare Pages 프로젝트에 <code>GEMINI_API_KEY</code> 시크릿을 등록하고(<code>wrangler pages secret put GEMINI_API_KEY</code>), 위 칸에 쓸 모델명을 넣으세요. 모델명은 <a href="https://ai.google.dev/gemini-api/docs/models" target="_blank" rel="noopener">Gemini 모델 목록</a>에서 "Live" 지원 모델 중 하나를 골라 그대로 복사해 넣으세요 (자주 바뀌니 수시로 확인).<br>
-      7. xAI의 Grok(그록) Voice를 쓰려면 Cloudflare Pages 프로젝트에 <code>GROK_API_KEY</code> 시크릿을 등록하세요(<code>wrangler pages secret put GROK_API_KEY</code>). 키는 <a href="https://console.x.ai/team/default/api-keys" target="_blank" rel="noopener">console.x.ai</a>에서 발급받으세요 (Groq라는 다른 회사 키랑 헷갈리지 마세요 — Grok은 xAI, Groq는 별개 회사예요).
+      7. xAI의 Grok(그록) Voice를 쓰려면 Cloudflare Pages 프로젝트에 <code>GROK_API_KEY</code> 시크릿을 등록하세요(<code>wrangler pages secret put GROK_API_KEY</code>). 키는 <a href="https://console.x.ai/team/default/api-keys" target="_blank" rel="noopener">console.x.ai</a>에서 발급받으세요 (Groq라는 다른 회사 키랑 헷갈리지 마세요 — Grok은 xAI, Groq는 별개 회사예요).<br>
+      8. 알리바바 Qwen(통이치엔원)을 쓰려면 Cloudflare Pages 프로젝트에 <code>QWEN_API_KEY</code>와 <code>QWEN_WORKSPACE_ID</code> 시크릿을 둘 다 등록하세요. 키는 <a href="https://modelstudio.console.alibabacloud.com/ap-southeast-1/settings/api-key" target="_blank" rel="noopener">Model Studio 콘솔(싱가포르 리전)</a>에서 발급받고, Workspace ID도 같은 콘솔에서 확인해서 넣으세요.
     </p>
   </details>
 
@@ -115,6 +119,10 @@
       <label style="display:flex;align-items:center;gap:6px;width:auto">
         <input type="radio" name="f_provider" id="f_provider_grok" value="grok" style="width:auto;margin:0">
         <span>Grok</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:6px;width:auto">
+        <input type="radio" name="f_provider" id="f_provider_qwen" value="qwen" style="width:auto;margin:0">
+        <span>Qwen</span>
       </label>
     </div>
     <div class="row">
@@ -141,6 +149,7 @@
     </label>
     <p class="hint" id="f_voice_gemini_hint" style="display:none">Gemini 여성 목소리 추천: Kore(또렷함), Leda(젊고 발랄함), Laomedeia(경쾌함), Pulcherrima(적극적), Gacrux(성숙함) — 위 칸에 이름을 그대로 입력하세요.</p>
     <p class="hint" id="f_voice_grok_hint" style="display:none">Grok 목소리 이름: eve, ara, rex, sal, leo 중 하나를 위 칸에 그대로 입력하세요 (전체 목록은 x.ai 문서 참고).</p>
+    <p class="hint" id="f_voice_qwen_hint" style="display:none">Qwen 목소리 이름: 기본값 Tina, 그 외 Ethan, longanlingxin 등 — 전체 목록은 Model Studio 문서의 목소리 목록 참고. 한국어가 자연스러운지는 직접 테스트 필요.</p>
     <label>성격·말투 (System prompt)
       <textarea id="f_prompt" placeholder="너는 OO라는 이름의 친구야. 반말로 다정하고 장난기 있게 대화해."></textarea>
     </label>
@@ -152,7 +161,7 @@
     <label>첫 인사말<input id="f_first" type="text" placeholder="여보세요, 기다렸어."></label>
     <div class="row">
       <label>말 속도 (0.7~1.2)<input id="f_speed" type="number" step="0.05" min="0.7" max="1.2" value="0.95"></label>
-      <label>안정성 (0~1)<input id="f_stability" type="number" step="0.05" min="0" max="1" value="0.5"></label>
+      <label>안정성 (0~1)<input id="f_stability" type="number" step="0.05" min="0" max="1" value="0.7"></label>
     </div>
     <label>유사도 (0~1)<input id="f_sim" type="number" step="0.05" min="0" max="1" value="0.8"></label>
     <div class="formActions">
@@ -203,7 +212,8 @@ function handleTranscriptMessage(message) {
 // (저장된 값이 있으면 그 값을 우선 사용하고, 없을 때만 이 기본값을 써.)
 const DEFAULT_AGENT_ID = 'agent_4901m8ay07d1eszv6mgep631608y';
 const DEFAULT_CARTESIA_AGENT_ID = 'agent_3Z3JmMdMpN6WAw1bjiia6E';
-const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash-native-audio-preview-12-2025';
+const DEFAULT_GEMINI_MODEL = 'gemini-4-live';
+const DEFAULT_QWEN_MODEL = 'qwen3.8-omni-flash-realtime';
 
 function load() {
   try { chars = JSON.parse(localStorage.getItem('bt_chars') || '[]'); } catch { chars = []; }
@@ -219,6 +229,10 @@ function load() {
     const savedG = localStorage.getItem('bt_geminiModel');
     $('geminiModel').value = (savedG && savedG.trim()) ? savedG : DEFAULT_GEMINI_MODEL;
   } catch {}
+  try {
+    const savedQ = localStorage.getItem('bt_qwenModel');
+    $('qwenModel').value = (savedQ && savedQ.trim()) ? savedQ : DEFAULT_QWEN_MODEL;
+  } catch {}
   try { selectedId = localStorage.getItem('bt_selected') || null; } catch {}
   if (!chars.find(c => c.id === selectedId)) selectedId = chars[0]?.id || null;
 }
@@ -227,6 +241,7 @@ function saveSelected() { try { localStorage.setItem('bt_selected', selectedId |
 $('agentId').addEventListener('change', () => { try { localStorage.setItem('bt_agentId', $('agentId').value.trim()); } catch {} renderStage(); });
 $('cartesiaAgentId').addEventListener('change', () => { try { localStorage.setItem('bt_cartesiaAgentId', $('cartesiaAgentId').value.trim()); } catch {} renderStage(); });
 $('geminiModel').addEventListener('change', () => { try { localStorage.setItem('bt_geminiModel', $('geminiModel').value.trim()); } catch {} renderStage(); });
+$('qwenModel').addEventListener('change', () => { try { localStorage.setItem('bt_qwenModel', $('qwenModel').value.trim()); } catch {} renderStage(); });
 
 function renderList() {
   const list = $('charList');
@@ -262,7 +277,7 @@ function renderList() {
 
 function openDialog(existing) {
   for (const k of ['name','emoji','voice','lang','prompt','first','speed','stability','sim']) $('f_' + k).value = '';
-  $('f_lang').value = 'ko'; $('f_speed').value = 0.95; $('f_stability').value = 0.5; $('f_sim').value = 0.8;
+  $('f_lang').value = 'ko'; $('f_speed').value = 0.95; $('f_stability').value = 0.7; $('f_sim').value = 0.8;
   $('f_voice_select').value = 'XfOUWwmaVeeoarsTYigF';
   $('f_safe').checked = true;
   $('f_provider_el').checked = true; $('f_provider_cartesia').checked = false; $('f_provider_gemini').checked = false; $('f_provider_grok').checked = false;
@@ -270,7 +285,7 @@ function openDialog(existing) {
     $('f_name').value = existing.name || ''; $('f_emoji').value = existing.emoji || '';
     $('f_lang').value = existing.language || 'ko';
     $('f_prompt').value = existing.prompt || ''; $('f_first').value = existing.firstMessage || '';
-    $('f_speed').value = existing.speed ?? 0.95; $('f_stability').value = existing.stability ?? 0.5; $('f_sim').value = existing.sim ?? 0.8;
+    $('f_speed').value = existing.speed ?? 0.95; $('f_stability').value = existing.stability ?? 0.7; $('f_sim').value = existing.sim ?? 0.8;
     if (existing.provider === 'cartesia') { $('f_provider_cartesia').checked = true; $('f_provider_el').checked = false; }
     if (existing.provider === 'gemini') { $('f_provider_gemini').checked = true; $('f_provider_el').checked = false; }
     if (existing.provider === 'grok') { $('f_provider_grok').checked = true; $('f_provider_el').checked = false; }
@@ -763,7 +778,16 @@ function startVoiceSession({ agentId, overrides, onModeChange, onMessage, onStat
             first_message: (overrides && overrides.agent && overrides.agent.firstMessage) || undefined,
             language: (overrides && overrides.agent && overrides.agent.language) || 'ko'
           },
-          tts: { voice_id: (overrides && overrides.tts && overrides.tts.voiceId) || undefined },
+          // 목소리가 중간에 바뀌어 보이는 문제를 막기 위해, voice_id뿐 아니라
+          // 안정성/유사도/속도 같은 보이스 설정도 함께 덮어씌워.
+          tts: (() => {
+            const o = (overrides && overrides.tts) || {};
+            const t = { voice_id: o.voiceId || undefined };
+            if (Number.isFinite(o.stability)) t.stability = o.stability;
+            if (Number.isFinite(o.similarityBoost)) t.similarity_boost = o.similarityBoost;
+            if (Number.isFinite(o.speed)) t.speed = o.speed;
+            return t;
+          })(),
           conversation: { text_only: false }
         }
       }));
@@ -1208,6 +1232,8 @@ function startGeminiSession({ model, overrides, onModeChange, onMessage, onStatu
           if (overrides && overrides.initialMessage) {
             instructions = '통화가 연결되면 반드시 아래 문장으로 먼저 말을 걸어서 시작해: "' + overrides.initialMessage + '"\n\n' + instructions;
           }
+          // 감정이 격해질 때 음색/연령대가 바뀌는 드리프트를 막기 위해 고정 지시를 맨 앞에 넣어.
+          instructions = '[음성 유지]: 대화가 격해지거나 흥분·화남을 표현할 때도 목소리의 음색, 연령대, 톤을 처음 그대로 일관되게 유지해.\n\n' + instructions;
           ws.send(JSON.stringify({
             setup: {
               model: 'models/' + model,
