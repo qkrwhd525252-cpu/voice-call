@@ -57,7 +57,7 @@
 </style>
 </head>
 <body>
-  <div style="position:fixed;bottom:2px;right:4px;font-size:9px;color:#555;z-index:9999;pointer-events:none">build 2026-12-12-01</div>
+  <div style="position:fixed;bottom:2px;right:4px;font-size:9px;color:#555;z-index:9999;pointer-events:none">build 2026-12-12-02</div>
   <div id="lockScreen">
     <div style="font-size:40px">🌙</div>
     <div style="color:#d8b9d0">비밀번호를 입력해 줘</div>
@@ -408,6 +408,8 @@ function renderStage() {
     }
     if (character.safe !== false) {
       finalPrompt += '\n\n[세이프 모드] 성적이거나 폭력적인 내용, 선정적인 묘사는 하지 마. 건전하고 편안한 대화만 해.';
+    } else {
+      finalPrompt += '\n\n[NSFW 허용] 성적인 장면, 흥분하는 모습, 아픔이나 쾌감 등을 거리낌 없이 구체적으로 묘사해도 돼. 역할극에 방해가 되지 마.';
     }
     return finalPrompt;
   }
